@@ -174,7 +174,7 @@ while true; do
 
     case "$mode_name" in
         network)
-            case $((RANDOM % 12)) in
+            case $((RANDOM % 18)) in
                 0) print_colored "${GREEN}" "[%s] %-10s target=%-15s port=%-5s status=[%s] ref=0x%s\n" "$t" "$a" "$h" "$p" "$s" "$x" ;;
                 1) print_colored "${CYAN}" "[%s] TRACE %s -> %s -> %s -> %s hops=%d latency=%dms\n" "$t" "$h" "$(random_from hosts)" "$(random_from hosts)" "$(random_from hosts)" "$(rand_range 1 12)" "$(rand_range 1 400)" ;;
                 2) print_colored "${YELLOW}" "[%s] SCAN subnet=192.168.%d.0/24 node=%d port=%d/%d/%d/%d result=%s\n" "$t" "$(rand_range 0 255)" "$(rand_range 0 255)" "$(rand_range 20 9000)" "$(rand_range 20 9000)" "$(rand_range 20 9000)" "$(rand_range 20 9000)" "$s" ;;
@@ -187,10 +187,16 @@ while true; do
                 9) print_colored "${WHITE}" "[%s] SOCKET fd=%d local=%s:%d remote=%s:%d state=%s\n" "$t" "$(rand_range 0 999)" "$h" "$p" "$target" "$(rand_range 20 9000)" "$(shuf -n1 -e LISTEN SYN_SENT ESTABLISHED FIN_WAIT CLOSE_WAIT)" ;;
                 10) print_colored "${CYAN}" "[%s] FLOW src=%s dst=%s proto=%s bytes=%d packets=%d path=%s\n" "$t" "$h" "$target" "$(shuf -n1 -e TCP UDP ICMP ESP IPv6)" "$(rand_range 512 5000000)" "$(rand_range 10 9999)" "$(shuf -n1 -e nordic-east us-east-1 transit-gw edge-core)" ;;
                 11) print_colored "${MAGENTA}" "[%s] REPLAY src=%s dst=%s seq=%d delta=%dms\n" "$t" "$h" "$target" "$(rand_range 1 99999)" "$(rand_range 1 500)" ;;
+                12) print_colored "${GREEN}" "[%s] LB pool=%s node=%s weight=%d status=%s latency=%dms\n" "$t" "$(shuf -n1 -e pool-a pool-b pool-c)" "$h" "$(rand_range 1 100)" "$s" "$(rand_range 1 50)" ;;
+                13) print_colored "${CYAN}" "[%s] BGP announce dest=%s path=%s origin=%s metric=%d\n" "$t" "$target" "64512 64513 64514" "$(shuf -n1 -e IGP EGP INCOMPLETE)" "$(rand_range 10 1000)" ;;
+                14) print_colored "${YELLOW}" "[%s] VLAN id=%d src=%s dst=%s priority=%d\n" "$t" "$(rand_range 1 4094)" "$h" "$target" "$(rand_range 0 7)" ;;
+                15) print_colored "${MAGENTA}" "[%s] NAT session=%s internal=%s external=%s state=%s\n" "$t" "$(random_hex)" "$h" "$target" "$(shuf -n1 -e CREATE ESTABLISHED DESTROY)" ;;
+                16) print_colored "${RED}" "[%s] QoS limit=%dMB/s queue=%d drop=%d%% congestion=%s\n" "$t" "$(rand_range 100 10000)" "$(rand_range 0 8)" "$(rand_range 0 100)" "$(shuf -n1 -e NO YES SEVERE)" ;;
+                17) print_colored "${WHITE}" "[%s] ARP sender=%s target=%s op=%s latency=%dms\n" "$t" "$h" "$target" "$(shuf -n1 -e REQUEST REPLY PROBE)" "$(rand_range 0 5)" ;;
             esac
             ;;
         kernel)
-            case $((RANDOM % 12)) in
+            case $((RANDOM % 18)) in
                 0) printf "[%s] MEMORY addr=0x%s offset=0x%x block=%dKB page=%d dirty=%s\n" "$t" "$x" "$((RANDOM * 16))" "$(rand_range 1 1024)" "$(rand_range 1 99999)" "$(shuf -n1 -e YES NO)" ;;
                 1) printf "[%s] THREAD id=%d cpu=%d%% mem=%dMB state=%s priority=%d\n" "$t" "$(rand_range 1 99999)" "$(rand_range 0 100)" "$(rand_range 128 4096)" "$(shuf -n1 -e RUN WAIT SLEEP BLOCK SYNC ZOMBIE)" "$(rand_range 0 40)" ;;
                 2) printf "[%s] SYSTEM pid=%d syscall=%s ret=%d errno=%d ref=%s\n" "$t" "$(rand_range 100 30000)" "$syscall_name" "$(rand_range 0 3)" "$(rand_range 0 40)" "$x" ;;
@@ -203,10 +209,16 @@ while true; do
                 9) printf "[%s] FRAME id=0x%s type=%s size=%d flags=0x%x crc=%s\n" "$t" "$x" "$(shuf -n1 -e DATA ACK SYN FIN RST PUSH KEEPALIVE)" "$(rand_range 64 4096)" "$(rand_range 0 255)" "$(random_hex)" ;;
                 10) print_colored "${GREEN}" "[%s] INDEX shard=%d key=0x%s records=%d segments=%d state=%s\n" "$t" "$(rand_range 0 128)" "$x" "$(rand_range 1000 900000)" "$(rand_range 1 99)" "$s" ;;
                 11) print_colored "${MAGENTA}" "[%s] REKEY session=%s nonce=%s state=%s\n" "$t" "$(random_hex)" "$(random_hex)" "$(shuf -n1 -e INIT READY VALIDATING EXPIRED)" ;;
+                12) print_colored "${RED}" "[%s] INTERRUPT cpu=%d vector=0x%x handler=%s latency=%dns\n" "$t" "$(rand_range 0 8)" "$(rand_range 0 255)" "$word_a" "$(rand_range 100 5000)" ;;
+                13) print_colored "${YELLOW}" "[%s] PAGE_FAULT addr=0x%s fault_type=%s handler=%s resolved=%s\n" "$t" "$(random_hex)" "$(shuf -n1 -e PRESENT WRITE EXECUTE)" "$word_a" "$(shuf -n1 -e YES NO)" ;;
+                14) print_colored "${CYAN}" "[%s] SWAP device=%s amount=%dMB used=%d%% io_latency=%dms\n" "$t" "$(shuf -n1 -e swap-0 swap-1)" "$(rand_range 100 2000)" "$(rand_range 0 100)" "$(rand_range 1 100)" ;;
+                15) printf "[%s] IPC type=%s sender=%d receiver=%d msg_size=%d status=%s\n" "$t" "$(shuf -n1 -e msgqueue pipe socket)" "$(rand_range 100 30000)" "$(rand_range 100 30000)" "$(rand_range 16 4096)" "$s" ;;
+                16) print_colored "${MAGENTA}" "[%s] SEMAPHORE id=%d value=%d waiters=%d operation=%s\n" "$t" "$(rand_range 0 100)" "$(rand_range 0 10)" "$(rand_range 0 50)" "$(shuf -n1 -e UP DOWN WAIT)" ;;
+                17) print_colored "${WHITE}" "[%s] MUTEX id=%d owner=%d contention=%d%% state=%s\n" "$t" "$(rand_range 0 1000)" "$(rand_range 100 50000)" "$(rand_range 0 100)" "$(shuf -n1 -e LOCKED UNLOCKED CONTENDED)" ;;
             esac
             ;;
         crypto)
-            case $((RANDOM % 12)) in
+            case $((RANDOM % 18)) in
                 0) print_colored "${GREEN}" "[%s] CRYPTO SHA=%s KEY=%s IV=%s status=VERIFIED\n" "$t" "$(random_hex)" "$(random_hex)" "$(random_hex)" ;;
                 1) print_colored "${CYAN}" "[%s] DNS query=%s.%s.%s response=%s ttl=%d resolver=%s\n" "$t" "$(printf '%x' "$RANDOM")" "$(printf '%x' "$RANDOM")" "$(printf '%x' "$RANDOM")" "$h" "$(rand_range 10 900)" "$target" ;;
                 2) printf "[%s] AUTH token=%s session=%s attempts=%d result=%s\n" "$t" "$x" "$(random_hex)" "$(rand_range 1 9)" "$s" ;;
@@ -219,10 +231,16 @@ while true; do
                 9) printf "[%s] MEMORY addr=0x%s offset=0x%x block=%dKB page=%d dirty=%s\n" "$t" "$x" "$((RANDOM * 16))" "$(rand_range 1 1024)" "$(rand_range 1 99999)" "$(shuf -n1 -e YES NO)" ;;
                 10) print_colored "${MAGENTA}" "[%s] TUNNEL id=%s src=%s dst=%s cipher=%s packets=%d bytes=%d state=%s\n" "$t" "$(random_hex)" "$h" "$target" "$(shuf -n1 -e AES CHACHA XOR NULL)" "$(rand_range 0 99999)" "$(rand_range 0 9999999)" "$s" ;;
                 11) print_colored "${YELLOW}" "[%s] EXFIL target=%s channel=%s size=%dMB status=%s\n" "$t" "$target" "$(shuf -n1 -e smtp http sftp ftp ssh)" "$(rand_range 1 2048)" "$s" ;;
+                12) print_colored "${GREEN}" "[%s] PKI cert=%s issuer=%s valid=%d days status=%s\n" "$t" "$(random_hex)" "$word_a" "$(rand_range 30 3650)" "$(shuf -n1 -e VALID EXPIRED REVOKED)" ;;
+                13) print_colored "${CYAN}" "[%s] CERT validation cert=%s chain_len=%d root=%s result=%s\n" "$t" "$(random_hex)" "$(rand_range 1 5)" "$word_a" "$s" ;;
+                14) print_colored "${WHITE}" "[%s] SIGNATURE algorithm=%s key_size=%d verified=%s timestamp=%s\n" "$t" "$(shuf -n1 -e RSA ECDSA DSA)" "$(shuf -n1 -e 2048 4096 256 384 521)" "$(shuf -n1 -e YES NO)" "$t" ;;
+                15) print_colored "${MAGENTA}" "[%s] NONCE validate challenge=%s response=%s timing=%dms status=%s\n" "$t" "$(random_hex)" "$(random_hex)" "$(rand_range 0 100)" "$s" ;;
+                16) print_colored "${YELLOW}" "[%s] HANDSHAKE phase=%s cipher=%s version=%s result=%s\n" "$t" "$(shuf -n1 -e CLIENT_HELLO SERVER_HELLO KEY_EXCHANGE FINISHED)" "$(shuf -n1 -e TLS_AES_256_GCM TLS_CHACHA20_POLY1305)" "$(shuf -n1 -e TLS1.2 TLS1.3)" "$s" ;;
+                17) print_colored "${RED}" "[%s] SESSIONKEY derive=%s kdf=%s iterations=%d status=%s\n" "$t" "$(random_hex)" "$(shuf -n1 -e PBKDF2 SCRYPT ARGON2)" "$(rand_range 1000 100000)" "$s" ;;
             esac
             ;;
         stealth)
-            case $((RANDOM % 12)) in
+            case $((RANDOM % 18)) in
                 0) print_colored "${RED}" "[%s] CAPTURE iface=%s filter=%s packets=%d\n" "$t" "$(shuf -n1 -e eth0 wlan0 tun0 vpn0 tap0)" "$(shuf -n1 -e dns tcp http udp tls)" "$(rand_range 10 50000)" ;;
                 1) print_colored "${CYAN}" "[%s] REPLAY src=%s dst=%s seq=%d delta=%dms\n" "$t" "$h" "$target" "$(rand_range 1 99999)" "$(rand_range 1 500)" ;;
                 2) print_colored "${WHITE}" "[%s] OBFUSCATE node=%s mask=%s hash=%s\n" "$t" "$h" "$(shuf -n1 -e XOR AES ROT13 NULL)" "$(random_hex)" ;;
@@ -235,10 +253,16 @@ while true; do
                 9) print_colored "${CYAN}" "[%s] DNS query=%s.%s.%s response=%s ttl=%d resolver=%s\n" "$t" "$(printf '%x' "$RANDOM")" "$(printf '%x' "$RANDOM")" "$(printf '%x' "$RANDOM")" "$h" "$(rand_range 10 900)" "$target" ;;
                 10) printf "[%s] SIGNAL pid=%d sig=%d action=%s result=%s\n" "$t" "$(rand_range 100 50000)" "$(rand_range 1 64)" "$(shuf -n1 -e SEND DROP IGNORE HANDLE FORWARD)" "$s" ;;
                 11) print_colored "${WHITE}" "[%s] SOCKET fd=%d local=%s:%d remote=%s:%d state=%s\n" "$t" "$(rand_range 0 999)" "$h" "$p" "$target" "$(rand_range 20 9000)" "$(shuf -n1 -e LISTEN SYN_SENT ESTABLISHED FIN_WAIT CLOSE_WAIT)" ;;
+                12) print_colored "${RED}" "[%s] EXFIL destination=%s method=%s size=%dMB speed=%dMB/s status=%s\n" "$t" "$target" "$(shuf -n1 -e DNS HTTP ICMP DNS-over-HTTPS)" "$(rand_range 10 1000)" "$(rand_range 1 100)" "$s" ;;
+                13) print_colored "${MAGENTA}" "[%s] C2C command=%s server=%s channel=%s response_time=%dms\n" "$t" "$(shuf -n1 -e exec download execute callback)" "$target" "$(shuf -n1 -e http slack telegram)" "$(rand_range 100 5000)" ;;
+                14) print_colored "${CYAN}" "[%s] BACKDOOR type=%s access_level=%s persistence=%s status=%s\n" "$t" "$(shuf -n1 -e ssh webshell rootkit)" "$(shuf -n1 -e admin root user)" "$(shuf -n1 -e cron systemd registry)" "$s" ;;
+                15) print_colored "${YELLOW}" "[%s] PAYLOAD injected=%d pid=%d method=%s encoded=%s\n" "$t" "$(rand_range 1 100)" "$(rand_range 100 50000)" "$(shuf -n1 -e DLL shellcode PE ELF)" "$(shuf -n1 -e base64 xor RC4)" ;;
+                16) print_colored "${WHITE}" "[%s] PERSISTENCE mechanism=%s location=%s trigger=%s active=%s\n" "$t" "$(shuf -n1 -e startup autorun scheduled_task cron)" "$word_a" "$(shuf -n1 -e reboot logon startup boot)" "$(shuf -n1 -e YES NO)" ;;
+                17) print_colored "${RED}" "[%s] CLEANUP target=%s method=%s logs_purged=%s evidence=%s\n" "$t" "$word_a" "$(shuf -n1 -e shred wipe dban)" "$(rand_range 0 100)%%" "$(shuf -n1 -e minimal complete)" ;;
             esac
             ;;
         tunnel)
-            case $((RANDOM % 12)) in
+            case $((RANDOM % 18)) in
                 0) print_colored "${MAGENTA}" "[%s] TUNNEL id=%s src=%s dst=%s cipher=%s packets=%d bytes=%d state=%s\n" "$t" "$(random_hex)" "$h" "$target" "$(shuf -n1 -e AES CHACHA XOR NULL)" "$(rand_range 0 99999)" "$(rand_range 0 9999999)" "$s" ;;
                 1) print_colored "${CYAN}" "[%s] FLOW src=%s dst=%s proto=%s bytes=%d packets=%d path=%s\n" "$t" "$h" "$target" "$(shuf -n1 -e TCP UDP ICMP ESP IPv6)" "$(rand_range 512 5000000)" "$(rand_range 10 9999)" "$(shuf -n1 -e nordic-east us-east-1 transit-gw edge-core)" ;;
                 2) print_colored "${YELLOW}" "[%s] MIGRATE route=%s target=%s status=%s\n" "$t" "$h" "$target" "$(shuf -n1 -e READY ACTIVE FAILOVER REJECTED)" ;;
@@ -251,6 +275,12 @@ while true; do
                 9) printf "[%s] ROUTE dst=%s via=%s metric=%d hops=%d mtu=%d iface=%s\n" "$t" "$h" "$target" "$(rand_range 0 100)" "$(rand_range 1 12)" "$(rand_range 1200 1700)" "$(shuf -n1 -e eth0 wlan0 tun0 lo rmnet0)" ;;
                 10) print_colored "${MAGENTA}" "[%s] REKEY session=%s nonce=%s state=%s\n" "$t" "$(random_hex)" "$(random_hex)" "$(shuf -n1 -e INIT READY VALIDATING EXPIRED)" ;;
                 11) print_colored "${YELLOW}" "[%s] EXFIL target=%s channel=%s size=%dMB status=%s\n" "$t" "$target" "$(shuf -n1 -e smtp http sftp ftp ssh)" "$(rand_range 1 2048)" "$s" ;;
+                12) print_colored "${CYAN}" "[%s] BRIDGE port1=%s port2=%s vlan=%d mtu=%d traffic=%dMB/s\n" "$t" "$(shuf -n1 -e eth0 eth1 eth2)" "$(shuf -n1 -e tun0 tap0 vpn0)" "$(rand_range 1 4094)" "$(rand_range 1500 9000)" "$(rand_range 10 1000)" ;;
+                13) print_colored "${YELLOW}" "[%s] PROXY upstream=%s method=%s compression=%s latency=%dms\n" "$t" "$target" "$(shuf -n1 -e HTTP SOCKS5 CONNECT)" "$(shuf -n1 -e gzip deflate none)" "$(rand_range 1 200)" ;;
+                14) print_colored "${WHITE}" "[%s] LOAD_BALANCE pool=%s active=%d inactive=%d rr_index=%d threshold=%d%%\n" "$t" "$word_a" "$(rand_range 1 10)" "$(rand_range 0 5)" "$(rand_range 0 10)" "$(rand_range 50 99)" ;;
+                15) print_colored "${MAGENTA}" "[%s] FAILOVER status=%s from=%s to=%s failures=%d recovery_time=%dms\n" "$t" "$(shuf -n1 -e TRIGGERED COMPLETED ROLLING_BACK)" "$h" "$target" "$(rand_range 1 10)" "$(rand_range 1000 10000)" ;;
+                16) print_colored "${RED}" "[%s] CONGESTION detection=%s threshold=%dMB/s current=%dMB/s action=%s\n" "$t" "$(shuf -n1 -e buffer_depth packet_loss latency_spike)" "$(rand_range 500 5000)" "$(rand_range 100 6000)" "$(shuf -n1 -e throttle reroute drop_low_priority)" ;;
+                17) print_colored "${GREEN}" "[%s] BURST mode=%s multiplier=%d.%dx duration=%dms throughput=%dMB/s\n" "$t" "$(shuf -n1 -e emergency peak_traffic priority_acceleration)" "$(rand_range 1 5)" "$(rand_range 0 9)" "$(rand_range 100 5000)" "$(rand_range 100 10000)" ;;
             esac
             ;;
         *)
