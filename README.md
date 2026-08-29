@@ -69,6 +69,7 @@ Runs with default settings: ~5 logs/second, infinite output.
 | `--timeout N` | Run for N seconds, then exit | unlimited |
 | `--mode MODE` | Threat scenario mode | `mixed` |
 | `--no-color` | Disable ANSI colors | (colors enabled) |
+| `--show-progress` | Show a live progress bar while logs are generated | disabled |
 | `--help` | Show help message | — |
 
 ### Threat Scenario Modes
@@ -173,6 +174,13 @@ Randomly picks from all scenarios for maximum chaos and variety.
 ```bash
 ./net-breaker.sh --no-color --mode tunnel
 ```
+
+**Progress bar while generating logs:**
+```bash
+./net-breaker.sh --mode tunnel --count 25 --show-progress
+```
+
+> Note: `--show-progress` is only meaningful when the script has a finite end condition, such as `--count N` or `--timeout N`. Without a limit, there is no meaningful percentage to display, so the progress bar stays hidden.
 
 **Slow and creepy:**
 ```bash

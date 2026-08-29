@@ -86,16 +86,15 @@ show_progress_bar() {
     local current=$1
     local total=$2
     local mode_label=$3
-    
+
     if [[ $total -eq 0 ]]; then
         return
     fi
-    
+
     local percent=$((current * 100 / total))
     local bar_width=40
     local filled=$((percent * bar_width / 100))
-    
-    # Build progress bar string
+
     local progress_bar="["
     for ((i = 0; i < bar_width; i++)); do
         if [[ $i -lt $filled ]]; then
@@ -105,9 +104,12 @@ show_progress_bar() {
         fi
     done
     progress_bar+="]"
-    
-    # Output to stderr to avoid mixing with normal logs
-    printf '\r[%-12s] %s %3d%%' "$mode_label" "$progress_bar" "$percent" >&2
+
+    printf '\033[s' >&2
+    printf '\033[999;0H' >&2
+    printf '\033[2K' >&2
+    printf '[%-12s] %s %3d%%' "$mode_label" "$progress_bar" "$percent" >&2
+    printf '\033[u' >&2
 }
 
 cleanup() {
