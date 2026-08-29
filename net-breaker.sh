@@ -24,6 +24,7 @@ mode_index=0
 rate=5
 limit=0
 color_enabled=true
+show_progress=false
 
 usage() {
     cat <<EOF
@@ -32,18 +33,19 @@ Usage: ${SCRIPT_NAME} [options]
 Fake system log generator for dramatic terminal vibes.
 
 Options:
-  -r, --rate N       output rate in lines per second (default: 5)
-  -c, --count N      print N lines and exit
-  -t, --timeout N    stop after N seconds
-  -m, --mode MODE    log mode: mixed, network, kernel, crypto, stealth, tunnel
-  -n, --no-color     disable ANSI colors
-  -h, --help         show this help
+  -r, --rate N            output rate in lines per second (default: 5)
+  -c, --count N           print N lines and exit
+  -t, --timeout N         stop after N seconds
+  -m, --mode MODE         log mode: mixed, network, kernel, crypto, stealth, tunnel
+  -n, --no-color          disable ANSI colors
+  --show-progress         display progress bar at bottom of terminal
+  -h, --help              show this help
 
 Examples:
   ${SCRIPT_NAME}
   ${SCRIPT_NAME} --rate 10 --count 20
-  ${SCRIPT_NAME} --rate 20 --timeout 5
-  ${SCRIPT_NAME} --mode tunnel --count 25
+  ${SCRIPT_NAME} --rate 20 --timeout 5 --show-progress
+  ${SCRIPT_NAME} --mode tunnel --count 25 --show-progress
 EOF
 }
 
@@ -80,6 +82,34 @@ print_colored() {
     fi
 }
 
+show_progress_bar() {
+    local current=$1
+    local total=$2
+    local mode_label=$3
+    
+    if [[ $total -eq 0 ]]; then
+        return
+    fi
+    
+    local percent=$((current * 100 / total))
+    local bar_width=40
+    local filled=$((percent * bar_width / 100))
+    
+    # Build progress bar string
+    local progress_bar="["
+    for ((i = 0; i < bar_width; i++)); do
+        if [[ $i -lt $filled ]]; then
+            progress_bar+="="
+        else
+            progress_bar+="."
+        fi
+    done
+    progress_bar+="]"
+    
+    # Output to stderr to avoid mixing with normal logs
+    printf '\r[%-12s] %s %3d%%' "$mode_label" "$progress_bar" "$percent" >&2
+}
+
 cleanup() {
     printf '\n[%s] SESSION TERMINATED\n' "$(date +%T)"
     exit 0
@@ -111,6 +141,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         -n|--no-color)
             color_enabled=false
+            shift
+            ;;
+        --show-progress)
+            show_progress=true
             shift
             ;;
         -h|--help)
@@ -150,6 +184,9 @@ end_epoch=0
 if [[ -n "${timeout_seconds:-}" ]]; then
     end_epoch=$(( $(date +%s) + timeout_seconds ))
 fi
+
+line_count=0
+initial_limit=$limit
 
 while true; do
     t=$(date +%T)
@@ -286,14 +323,27 @@ while true; do
         *)
             print_colored "${GREEN}" "[%s] %-10s target=%-15s port=%-5s status=[%s] ref=0x%s\n" "$t" "$a" "$h" "$p" "$s" "$x" ;;
     esac
+    
+    line_count=$((line_count + 1))
+    
+    if [[ "$show_progress" == true ]] && [[ $initial_limit -gt 0 ]]; then
+        show_progress_bar "$line_count" "$initial_limit" "$mode_name"
+    fi
+    
     if [[ $limit -gt 0 ]]; then
         limit=$((limit - 1))
         if [[ $limit -eq 0 ]]; then
+            if [[ "$show_progress" == true ]]; then
+                printf '\n' >&2
+            fi
             exit 0
         fi
     fi
 
     if [[ -n "${timeout_seconds:-}" ]] && (( $(date +%s) >= end_epoch )); then
+        if [[ "$show_progress" == true ]]; then
+            printf '\n' >&2
+        fi
         exit 0
     fi
 
