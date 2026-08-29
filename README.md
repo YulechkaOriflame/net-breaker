@@ -21,6 +21,8 @@ It generates completely fake system logs at approximately 5 lines per second, in
 
 All values are randomly generated and have **absolutely no connection to reality**.
 
+The script supports **multiple threat scenario modes** to keep your fake hacking experience fresh and exciting.
+
 ## Requirements
 
 * Bash
@@ -42,7 +44,164 @@ That's it.
 
 You are now a cybersecurity expert.
 
+## Usage
+
+### Basic command
+
+```bash
+./net-breaker.sh
+```
+
+Runs with default settings: ~5 logs/second, infinite output.
+
+### CLI Options
+
+```bash
+./net-breaker.sh [OPTIONS]
+```
+
+**Available options:**
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `--rate N` | Logs per second | 5 |
+| `--count N` | Total number of logs to generate | unlimited |
+| `--timeout N` | Run for N seconds, then exit | unlimited |
+| `--mode MODE` | Threat scenario mode | `mixed` |
+| `--no-color` | Disable ANSI colors | (colors enabled) |
+| `--help` | Show help message | — |
+
+### Threat Scenario Modes
+
+The script supports multiple dramatic scenarios, each with unique log types and colors:
+
+#### 🌐 `network` mode
+Network-focused fake attacks with packet traces, DNS queries, routes, streams, and socket operations.
+
+```bash
+./net-breaker.sh --mode network --count 10
+```
+
+**Sample output:**
+```
+[14:32:15] TRACE 10.0.0.5 -> 192.168.1.1 -> 8.8.8.8 -> 172.16.0.1 hops=4 latency=245ms
+[14:32:15] SCAN subnet=192.168.42.0/24 node=187 port=443/8080/22/3306 result=SUCCESS
+[14:32:15] DNS query=a1b2c3d4.e5f6g7.h8i9j0 response=10.0.0.5 ttl=300 resolver=8.8.8.8
+```
+
+#### 🧠 `kernel` mode
+Kernel-level operations with memory access, threads, system calls, processes, and CPU load.
+
+```bash
+./net-breaker.sh --mode kernel --rate 3
+```
+
+**Sample output:**
+```
+[14:32:16] MEMORY addr=0x7a2f15c9 offset=0x3a0 block=512KB page=12345 dirty=YES
+[14:32:16] THREAD id=54321 cpu=87% mem=1024MB state=WAIT priority=15
+[14:32:16] LOAD core=2 load=45.67% temp=62C freq=2400MHz governor=performance
+```
+
+#### 🔐 `crypto` mode
+Cryptographic operations with hashing, encryption, obfuscation, and tunneling.
+
+```bash
+./net-breaker.sh --mode crypto --count 5
+```
+
+**Sample output:**
+```
+[14:32:17] CRYPTO SHA=a7f3c2d1e9b4f6a8 KEY=91ab72ff00ce38d2 IV=00ff13a8d3f5c9e1 status=VERIFIED
+[14:32:17] REKEY session=deadbeef12345678 nonce=cafebabe87654321 state=VALIDATING
+[14:32:17] OBFUSCATE node=10.0.0.1 mask=AES hash=f1a2c3d4e5f6g7h8
+```
+
+#### 🕵️ `stealth` mode
+Covert operations with packet capture, replay attacks, migrations, and alerts.
+
+```bash
+./net-breaker.sh --mode stealth --rate 2 --timeout 30
+```
+
+**Sample output:**
+```
+[14:32:18] CAPTURE iface=tun0 filter=dns packets=12847
+[14:32:18] REPLAY src=192.168.1.1 dst=10.0.0.5 seq=98765 delta=42ms
+[14:32:18] MIGRATE route=10.0.0.1 target=172.16.0.1 status=ACTIVE
+```
+
+#### 🌀 `tunnel` mode
+Tunneling and exfiltration with encrypted flows, rekeying, and data extraction.
+
+```bash
+./net-breaker.sh --mode tunnel --count 15
+```
+
+**Sample output:**
+```
+[14:32:19] TUNNEL id=a1b2c3d4 src=10.0.0.1 dst=192.168.1.1 cipher=AES packets=45678 bytes=9999999 state=SUCCESS
+[14:32:19] EXFIL target=172.16.0.1 channel=sftp size=2048MB status=SUCCESS
+[14:32:19] REKEY session=12345678abcdef00 nonce=f00ddeadbeef1234 state=READY
+```
+
+#### 🎲 `mixed` mode (default)
+Randomly picks from all scenarios for maximum chaos and variety.
+
+```bash
+./net-breaker.sh --mode mixed
+```
+
+### Usage Examples
+
+**Short burst of fake logs:**
+```bash
+./net-breaker.sh --mode network --count 20 --rate 10
+```
+
+**Realistic 10-second demo:**
+```bash
+./net-breaker.sh --timeout 10 --mode crypto
+```
+
+**Matrix-style infinite scroll (press Ctrl+C to stop):**
+```bash
+./net-breaker.sh --mode stealth --rate 8
+```
+
+**Black background paranoia without colors:**
+```bash
+./net-breaker.sh --no-color --mode tunnel
+```
+
+**Slow and creepy:**
+```bash
+./net-breaker.sh --rate 1 --mode kernel --timeout 60
+```
+
 ## Features
+
+### 🎭 Multiple Threat Scenarios
+
+Five unique modes generate different types of fake logs:
+- **network**: Packet traces, DNS, routing, streams
+- **kernel**: Memory, threads, system calls, CPU load
+- **crypto**: Encryption, hashing, obfuscation, tunneling
+- **stealth**: Packet capture, replay, migration, alerts
+- **tunnel**: Tunneling, flow analysis, exfiltration
+
+Mixed mode randomly combines all scenarios for maximum entertainment.
+
+### 🌍 IPv4 and IPv6 Support
+
+Generates realistic-looking IP addresses from both worlds:
+
+```text
+IPv4: 10.0.0.1, 192.168.1.1, 172.16.8.12, etc.
+IPv6: 2001:4860:4860::8888, 2606:4700:4700::1, etc.
+```
+
+Your network stack is confused but safe.
 
 ### 🔥 Military-grade encryption
 
