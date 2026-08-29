@@ -36,8 +36,8 @@ Unfortunately.
 ## Installation
 
 ```bash
-chmod +x net-breaker.sh
-./net-breaker.sh
+chmod +x net-wire-core.sh
+./net-wire-core.sh
 ```
 
 That's it.
@@ -49,7 +49,7 @@ You are now a cybersecurity expert.
 ### Basic command
 
 ```bash
-./net-breaker.sh
+./net-wire-core.sh
 ```
 
 Runs with default settings: ~5 logs/second, infinite output.
@@ -57,7 +57,7 @@ Runs with default settings: ~5 logs/second, infinite output.
 ### CLI Options
 
 ```bash
-./net-breaker.sh [OPTIONS]
+./net-wire-core.sh [OPTIONS]
 ```
 
 **Available options:**
@@ -80,7 +80,7 @@ The script supports multiple dramatic scenarios, each with unique log types and 
 Network-focused fake attacks with packet traces, DNS queries, routes, streams, and socket operations.
 
 ```bash
-./net-breaker.sh --mode network --count 10
+./net-wire-core.sh --mode network --count 10
 ```
 
 **Sample output:**
@@ -94,7 +94,7 @@ Network-focused fake attacks with packet traces, DNS queries, routes, streams, a
 Kernel-level operations with memory access, threads, system calls, processes, and CPU load.
 
 ```bash
-./net-breaker.sh --mode kernel --rate 3
+./net-wire-core.sh --mode kernel --rate 3
 ```
 
 **Sample output:**
@@ -108,7 +108,7 @@ Kernel-level operations with memory access, threads, system calls, processes, an
 Cryptographic operations with hashing, encryption, obfuscation, and tunneling.
 
 ```bash
-./net-breaker.sh --mode crypto --count 5
+./net-wire-core.sh --mode crypto --count 5
 ```
 
 **Sample output:**
@@ -122,7 +122,7 @@ Cryptographic operations with hashing, encryption, obfuscation, and tunneling.
 Covert operations with packet capture, replay attacks, migrations, and alerts.
 
 ```bash
-./net-breaker.sh --mode stealth --rate 2 --timeout 30
+./net-wire-core.sh --mode stealth --rate 2 --timeout 30
 ```
 
 **Sample output:**
@@ -136,7 +136,7 @@ Covert operations with packet capture, replay attacks, migrations, and alerts.
 Tunneling and exfiltration with encrypted flows, rekeying, and data extraction.
 
 ```bash
-./net-breaker.sh --mode tunnel --count 15
+./net-wire-core.sh --mode tunnel --count 15
 ```
 
 **Sample output:**
@@ -150,41 +150,41 @@ Tunneling and exfiltration with encrypted flows, rekeying, and data extraction.
 Randomly picks from all scenarios for maximum chaos and variety.
 
 ```bash
-./net-breaker.sh --mode mixed
+./net-wire-core.sh --mode mixed
 ```
 
 ### Usage Examples
 
 **Short burst of fake logs:**
 ```bash
-./net-breaker.sh --mode network --count 20 --rate 10
+./net-wire-core.sh --mode network --count 20 --rate 10
 ```
 
 **Realistic 10-second demo:**
 ```bash
-./net-breaker.sh --timeout 10 --mode crypto
+./net-wire-core.sh --timeout 10 --mode crypto
 ```
 
 **Matrix-style infinite scroll (press Ctrl+C to stop):**
 ```bash
-./net-breaker.sh --mode stealth --rate 8
+./net-wire-core.sh --mode stealth --rate 8
 ```
 
 **Black background paranoia without colors:**
 ```bash
-./net-breaker.sh --no-color --mode tunnel
+./net-wire-core.sh --no-color --mode tunnel
 ```
 
 **Progress bar while generating logs:**
 ```bash
-./net-breaker.sh --mode tunnel --count 25 --show-progress
+./net-wire-core.sh --mode tunnel --count 25 --show-progress
 ```
 
 > Note: `--show-progress` is only meaningful when the script has a finite end condition, such as `--count N` or `--timeout N`. Without a limit, there is no meaningful percentage to display, so the progress bar stays hidden.
 
 **Slow and creepy:**
 ```bash
-./net-breaker.sh --rate 1 --mode kernel --timeout 60
+./net-wire-core.sh --rate 1 --mode kernel --timeout 60
 ```
 
 ## Features
